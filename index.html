@@ -34,9 +34,9 @@ button{font:inherit;cursor:pointer;color:inherit}.app{max-width:1160px;margin:au
   <div class="auth-mark">🐍</div><h2 id="authTitle">ورود به SNAKE X</h2>
   <p id="authDescription">برای ذخیره رکورد و حضور در جدول جهانی وارد شو.</p>
   <form id="authForm">
-   <label id="nameLabel" class="hidden">نام نمایشی<input id="displayName" type="text" maxlength="18" autocomplete="nickname" placeholder="مثلاً SnakePro"></label>
-   <label>ایمیل<input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
-   <label>رمز عبور<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="حداقل ۶ نویسه"></label>
+   <label id="nameLabel" class="hidden">نام نمایشی<input id="displayName" type="text" dir="auto" maxlength="18" autocomplete="nickname" placeholder="مثلاً SnakePro"></label>
+   <label>ایمیل<input id="email" type="email" dir="ltr" required autocomplete="email" placeholder="name@example.com"></label>
+   <label>رمز عبور<input id="password" type="password" dir="ltr" required minlength="6" autocomplete="current-password" placeholder="حداقل ۶ نویسه"></label>
    <div class="auth-error" id="authError" role="alert"></div>
    <button class="btn primary wide" id="authSubmit" type="submit">ورود</button>
   </form>
@@ -89,7 +89,16 @@ function step(){
  if(bonus&&--bonusTicks<=0)bonus=null;update();draw();
 }
 function change(d){if(!running||paused)return;let map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};let v=map[d];if(v&&!(v.x===-dir.x&&v.y===-dir.y)){nextDir=v;}}
-document.addEventListener('keydown',e=>{let k=e.key.toLowerCase(),m={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(m[k]){e.preventDefault();change(m[k])}if(k===' '){e.preventDefault();togglePause()}});
+
+/* ✅ اصلاح‌شده: وقتی داخل فیلد متنی هستیم یا پنجره ورود باز است، کلیدها به بازی داده نمی‌شوند */
+document.addEventListener('keydown',e=>{
+ if(e.target&&e.target.closest&&e.target.closest('input,textarea,select'))return;
+ if(!$('authBackdrop').classList.contains('hidden'))return;
+ let k=e.key.toLowerCase(),m={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};
+ if(m[k]){e.preventDefault();change(m[k])}
+ if(k===' '){e.preventDefault();togglePause()}
+});
+
 document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('click',()=>change(b.dataset.dir));b.addEventListener('touchstart',e=>{e.preventDefault();change(b.dataset.dir)},{passive:false})});
 function togglePause(){if(!running&&!paused)return;if(paused){paused=false;running=true;timer=setInterval(step,tick);$('overlay').classList.add('hidden')}else{paused=true;running=false;clearInterval(timer);showOverlay('⏸️','بازی متوقف شد','هر وقت آماده بودی ادامه بده.','ادامه بازی')}}
 $('mainBtn').onclick=()=>{if(paused){paused=false;running=true;timer=setInterval(step,tick);$('overlay').classList.add('hidden')}else start()};
