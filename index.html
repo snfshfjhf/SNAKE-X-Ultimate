@@ -11,7 +11,7 @@ button{font:inherit;cursor:pointer;color:inherit}.app{max-width:1160px;margin:au
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-card:last-child{grid-column:1/-1}.app{padding:14px}.touch{display:grid}}@media(max-width:520px){.top{align-items:flex-start}.brand h1{font-size:18px}.top-actions .icon-btn{padding:8px 10px}.game-card{padding:10px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:18px}.side{grid-template-columns:1fr}.side-card:last-child{grid-column:auto}.hint{display:none}.game-controls{justify-content:center}}
 </style></head>
 <body><div class="app">
-<header class="top"><div class="brand"><div class="brand-icon">🐍</div><div><h1>SNAKE <span>X</span></h1><small>ULTIMATE EDITION</small></div></div><div class="top-actions"><button class="icon-btn" id="soundBtn" title="صدا">🔊</button><button class="icon-btn" id="pauseBtn" title="توقف">Ⅱ</button></div></header>
+<header class="top"><div class="brand"><div class="brand-icon">🐍</div><div><h1>SNAKE <span>X</span></h1><small>ULTIMATE EDITION</small></div></div><div class="top-actions"><button class="icon-btn" id="accountBtn" title="حساب کاربری">👤 حساب</button><button class="icon-btn" id="soundBtn" title="صدا">🔊</button><button class="icon-btn" id="pauseBtn" title="توقف">Ⅱ</button></div></header>
 <div class="layout"><main class="game-card">
 <div class="stats"><div class="stat"><span>امتیاز</span><strong id="score">۰</strong></div><div class="stat"><span>رکورد من</span><strong class="gold" id="best">۰</strong></div><div class="stat"><span>مرحله</span><strong id="level">۱</strong></div></div>
 <div class="board-wrap"><canvas id="game" width="600" height="600" aria-label="صفحه بازی مار"></canvas>
@@ -22,8 +22,31 @@ button{font:inherit;cursor:pointer;color:inherit}.app{max-width:1160px;margin:au
 <section class="side-card"><h3>⚙️ تنظیمات بازی</h3><div class="setting"><label for="difficulty">سختی بازی</label><select id="difficulty"><option value="easy">آسان</option><option value="normal" selected>معمولی</option><option value="hard">سخت</option><option value="insane">حرفه‌ای</option></select></div><div class="setting"><label for="walls">برخورد با دیوار</label><input class="switch" type="checkbox" id="walls" checked></div><div class="setting"><label for="obstacles">موانع مرحله‌ای</label><input class="switch" type="checkbox" id="obstacles"></div><div class="setting"><label for="soundToggle">افکت صوتی</label><input class="switch" type="checkbox" id="soundToggle" checked></div></section>
 <section class="side-card"><h3>🎨 پوسته مار</h3><div class="themes"><button class="theme active" data-theme="green" aria-label="سبز"></button><button class="theme" data-theme="blue" aria-label="آبی"></button><button class="theme" data-theme="gold" aria-label="طلایی"></button><button class="theme" data-theme="pink" aria-label="صورتی"></button></div><p id="themeName">پوسته نئونی سبز</p></section>
 <section class="side-card"><h3>🏆 جدول رکوردهای این دستگاه</h3><div id="leaderboard"><div class="leader"><span>هنوز رکوردی ثبت نشده</span><b>—</b></div></div><p>رکوردها فقط در همین مرورگر ذخیره می‌شوند.</p></section>
+<section class="side-card"><h3>🌐 حساب و رتبه جهانی</h3>
+<div id="accountStatus" class="account-status"><span class="account-avatar">👤</span><div><b>مهمان</b><small>برای ثبت رکورد آنلاین وارد شو</small></div></div>
+<div class="account-actions"><button class="btn primary wide" id="accountAction">ورود / ثبت‌نام</button><button class="btn wide hidden" id="logoutBtn">خروج از حساب</button></div>
+<div class="my-rank" id="myRank">رتبه جهانی: —</div></section>
 <section class="side-card"><h3>💡 نکته حرفه‌ای</h3><p id="tip">برای تغییر جهت، زودتر کلید را بزن. مار نمی‌تواند ناگهان به سمت مخالف برگردد!</p></section>
-</aside></div><footer class="footer">SNAKE X · یک بازی مرورگری مستقل · ساخته‌شده برای سرگرمی</footer></div><div class="toast" id="toast"></div>
+</aside></div><footer class="footer">SNAKE X · یک بازی مرورگری مستقل · ساخته‌شده برای سرگرمی</footer></div>
+<div class="auth-backdrop hidden" id="authBackdrop">
+ <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <button class="auth-close" id="authClose" aria-label="بستن">×</button>
+  <div class="auth-mark">🐍</div><h2 id="authTitle">ورود به SNAKE X</h2>
+  <p id="authDescription">برای ذخیره رکورد و حضور در جدول جهانی وارد شو.</p>
+  <form id="authForm">
+   <label id="nameLabel" class="hidden">نام نمایشی<input id="displayName" type="text" maxlength="18" autocomplete="nickname" placeholder="مثلاً SnakePro"></label>
+   <label>ایمیل<input id="email" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+   <label>رمز عبور<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="حداقل ۶ نویسه"></label>
+   <div class="auth-error" id="authError" role="alert"></div>
+   <button class="btn primary wide" id="authSubmit" type="submit">ورود</button>
+  </form>
+  <button class="auth-switch" id="authSwitch" type="button">حساب نداری؟ ثبت‌نام کن</button>
+ </section>
+</div>
+<div class="toast" id="toast"></div>
+<style>
+.hidden{display:none!important}.account-status{display:flex;align-items:center;gap:10px;margin:8px 0 13px}.account-avatar{width:40px;height:40px;border-radius:13px;background:#1a3150;display:grid;place-items:center;font-size:21px}.account-status b,.account-status small{display:block}.account-status b{font-size:13px}.account-status small{font-size:10px;color:var(--muted)}.account-actions{display:grid;gap:7px}.account-actions .wide{padding:8px}.my-rank{font-size:11px;color:var(--gold);margin-top:11px}.auth-backdrop{position:fixed;inset:0;background:#020611c9;backdrop-filter:blur(9px);z-index:30;display:grid;place-items:center;padding:18px}.auth-dialog{position:relative;width:min(100%,420px);padding:28px;background:linear-gradient(145deg,#17253c,#0d1424);border:1px solid #36506b;border-radius:22px;box-shadow:0 25px 90px #000b}.auth-close{position:absolute;left:14px;top:10px;border:0;background:none;color:#aab8ca;font-size:28px}.auth-mark{text-align:center;font-size:37px}.auth-dialog h2{text-align:center;margin:3px 0;font-size:23px}.auth-dialog>p{text-align:center;color:var(--muted);font-size:12px;margin:0 0 18px}.auth-dialog form{display:grid;gap:11px}.auth-dialog label{display:grid;gap:5px;font-size:12px;color:#dce7f5}.auth-dialog input{width:100%;background:#08111f;border:1px solid #30435d;border-radius:10px;padding:11px;color:white;font:13px Vazirmatn;outline:none}.auth-dialog input:focus{border-color:var(--a)}.auth-error{color:#ff9db0;font-size:11px;min-height:16px}.auth-switch{display:block;margin:15px auto 0;background:none;border:0;color:#77e7ca;font:12px Vazirmatn}.leader .you{color:#75e8cb}.global-note{color:var(--muted);font-size:10px;margin-top:10px}
+</style>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
@@ -51,7 +74,7 @@ function start(){if(dead)reset();$('overlay').classList.add('hidden');running=tr
 function update(){ $('score').textContent=fa(score);$('best').textContent=fa(best);$('level').textContent=fa(level);renderBoard()}
 function renderBoard(){let el=$('leaderboard');if(!history.length){el.innerHTML='<div class="leader"><span>هنوز رکوردی ثبت نشده</span><b>—</b></div>';return}el.innerHTML=history.slice(0,5).map((v,i)=>`<div class="leader"><span>${['🥇','🥈','🥉','4.','5.'][i]} رکورد ${i+1}</span><b>${fa(v)}</b></div>`).join('')}
 function showOverlay(emoji,title,text,button){$('modalEmoji').textContent=emoji;$('modalTitle').textContent=title;$('modalText').textContent=text;$('mainBtn').textContent=button;$('overlay').classList.remove('hidden')}
-function end(){clearInterval(timer);running=false;dead=true;beep(130,.3,'sawtooth');if(score>best){best=score;localStorage.snakexBest=best}if(score>0){history.push(score);history.sort((a,b)=>b-a);history=history.slice(0,5);localStorage.snakexScores=JSON.stringify(history)}update();showOverlay('💥','بازی تموم شد!','امتیاز تو: '+fa(score)+' · برای رکورد بعدی دوباره تلاش کن.','بازی دوباره');renderBoard()}
+function end(){clearInterval(timer);running=false;dead=true;beep(130,.3,'sawtooth');if(score>best){best=score;localStorage.snakexBest=best}if(score>0){history.push(score);history.sort((a,b)=>b-a);history=history.slice(0,5);localStorage.snakexScores=JSON.stringify(history)}update();if(window.submitSnakeScore)window.submitSnakeScore(score);showOverlay('💥','بازی تموم شد!','امتیاز تو: '+fa(score)+' · برای رکورد بعدی دوباره تلاش کن.','بازی دوباره');renderBoard()}
 function step(){
  dir=nextDir;let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  if($('walls').checked&&(head.x<0||head.y<0||head.x>=N||head.y>=N)){end();return}
@@ -83,4 +106,122 @@ let touchStart=null;canvas.addEventListener('touchstart',e=>{let t=e.touches[0];
 $('tip').textContent='برای تغییر جهت، زودتر کلید را بزن. مار نمی‌تواند ناگهان به سمت مخالف برگردد!';
 reset();renderBoard();
 })();
-</script></body></html>
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+/* اطلاعات پروژه Firebase را از Firebase Console بردار و این قسمت را تکمیل کن. */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const configured = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("YOUR_"));
+const $ = id => document.getElementById(id);
+const backdrop = $("authBackdrop");
+let auth = null, db = null, currentUser = null, mode = "login";
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+
+function openAuth(nextMode="login") {
+  mode = nextMode; $("authError").textContent = "";
+  $("authTitle").textContent = mode === "register" ? "ساخت حساب بازیکن" : "ورود به SNAKE X";
+  $("authDescription").textContent = mode === "register" ? "حساب بساز تا رکوردت در جدول جهانی ثبت شود." : "برای ذخیره رکورد و حضور در جدول جهانی وارد شو.";
+  $("nameLabel").classList.toggle("hidden", mode !== "register");
+  $("authSubmit").textContent = mode === "register" ? "ساخت حساب" : "ورود";
+  $("authSwitch").textContent = mode === "register" ? "قبلاً حساب ساختی؟ وارد شو" : "حساب نداری؟ ثبت‌نام کن";
+  $("password").autocomplete = mode === "register" ? "new-password" : "current-password";
+  backdrop.classList.remove("hidden");
+}
+function closeAuth(){backdrop.classList.add("hidden")}
+function showError(message){$("authError").textContent=message}
+function friendlyError(e){
+ const map={
+  "auth/email-already-in-use":"این ایمیل قبلاً ثبت شده است.",
+  "auth/invalid-email":"فرمت ایمیل درست نیست.",
+  "auth/weak-password":"رمز عبور باید حداقل ۶ نویسه باشد.",
+  "auth/invalid-credential":"ایمیل یا رمز عبور اشتباه است.",
+  "auth/user-not-found":"حسابی با این ایمیل پیدا نشد.",
+  "auth/wrong-password":"رمز عبور اشتباه است.",
+  "auth/too-many-requests":"تلاش‌های زیادی انجام شده؛ کمی بعد دوباره امتحان کن.",
+  "auth/network-request-failed":"اتصال اینترنت را بررسی کن."
+ };
+ return map[e.code] || "خطا رخ داد. تنظیمات Firebase و اتصال اینترنت را بررسی کن.";
+}
+function renderUser(user){
+ currentUser=user;
+ const status=$("accountStatus"), action=$("accountAction"), logout=$("logoutBtn"), btn=$("accountBtn");
+ if(user){
+  const label=user.displayName || user.email.split("@")[0];
+  status.innerHTML=`<span class="account-avatar">🧑‍🚀</span><div><b>${escapeHtml(label)}</b><small>${escapeHtml(user.email)}</small></div>`;
+  action.classList.add("hidden");logout.classList.remove("hidden");btn.textContent="👤 پروفایل";
+ }else{
+  status.innerHTML='<span class="account-avatar">👤</span><div><b>مهمان</b><small>برای ثبت رکورد آنلاین وارد شو</small></div>';
+  action.classList.remove("hidden");logout.classList.add("hidden");btn.textContent="👤 حساب";
+  $("myRank").textContent="رتبه جهانی: —";
+ }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadLeaderboard(){
+ const target=$("leaderboard");
+ if(!db){target.innerHTML='<div class="leader"><span>برای فعال‌شدن جدول، Firebase را تنظیم کن</span><b>—</b></div>';return}
+ try{
+  const q=query(collection(db,"leaderboard"),orderBy("score","desc"),limit(10));
+  const snap=await getDocs(q);
+  if(snap.empty){target.innerHTML='<div class="leader"><span>هنوز رکورد آنلاینی ثبت نشده</span><b>—</b></div>';return}
+  let rows=[],rank=0,myRank=null;
+  snap.forEach(d=>{rank++;const v=d.data();if(currentUser&&d.id===currentUser.uid)myRank=rank;rows.push(`<div class="leader ${currentUser&&d.id===currentUser.uid?'you':''}"><span>${["🥇","🥈","🥉"][rank-1]||rank+"."} ${escapeHtml(v.displayName||"بازیکن")}${currentUser&&d.id===currentUser.uid?' (تو)':''}</span><b>${fa(v.score)}</b></div>`)});
+  target.innerHTML=rows.join("");
+  $("myRank").textContent=myRank?"رتبه جهانی: "+fa(myRank):"رتبه در ۱۰ نفر برتر نیست";
+ }catch(e){target.innerHTML='<div class="leader"><span>خطا در دریافت جدول؛ تنظیمات و Rules را بررسی کن</span><b>!</b></div>';}
+}
+if(configured){
+ try{
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+  onAuthStateChanged(auth,async user=>{renderUser(user);await loadLeaderboard()});
+ }catch(e){console.error(e);renderUser(null)}
+}else{
+ renderUser(null);
+ $("leaderboard").innerHTML='<div class="leader"><span>ابتدا Firebase را پیکربندی کن</span><b>⚙️</b></div>';
+ $("myRank").textContent="برای فعال‌سازی جدول جهانی، راهنمای نصب را ببین.";
+}
+$("accountBtn").onclick=()=>currentUser?toast("وارد حساب "+(currentUser.displayName||currentUser.email)+" هستی."):openAuth("login");
+$("accountAction").onclick=()=>openAuth("login");
+$("authClose").onclick=closeAuth;
+backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeAuth()});
+$("authSwitch").onclick=()=>openAuth(mode==="login"?"register":"login");
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!auth){showError("ابتدا تنظیمات Firebase را طبق راهنما وارد کن.");return}
+ const email=$("email").value.trim(),password=$("password").value;
+ $("authSubmit").disabled=true;showError("در حال انجام...");
+ try{
+  if(mode==="register"){
+   const name=$("displayName").value.trim();
+   if(name.length<3)throw {code:"custom/name"};
+   const cred=await createUserWithEmailAndPassword(auth,email,password);
+   await updateProfile(cred.user,{displayName:name});
+   await setDoc(doc(db,"leaderboard",cred.user.uid),{uid:cred.user.uid,displayName:name,score:0,updatedAt:serverTimestamp()});
+  }else{await signInWithEmailAndPassword(auth,email,password)}
+  closeAuth();toast("ورود موفق بود!");await loadLeaderboard();
+ }catch(err){showError(err.code==="custom/name"?"نام نمایشی باید حداقل ۳ نویسه باشد.":friendlyError(err))}
+ finally{$("authSubmit").disabled=false}
+});
+$("logoutBtn").onclick=async()=>{if(auth){await signOut(auth);toast("از حساب خارج شدی.")}};
+window.submitSnakeScore=async score=>{
+ if(!currentUser||!db||score<=0){if(score>0&&!currentUser)toast("برای ثبت رکورد جهانی وارد حساب شو.");return}
+ try{
+  const ref=doc(db,"leaderboard",currentUser.uid),old=await getDoc(ref),previous=old.exists()?Number(old.data().score||0):0;
+  if(score>previous){
+   await setDoc(ref,{uid:currentUser.uid,displayName:currentUser.displayName||currentUser.email.split("@")[0],score,updatedAt:serverTimestamp()},{merge:true});
+   toast("رکورد جدیدت در جدول جهانی ثبت شد!");await loadLeaderboard();
+  }else{toast("رکورد بازی شد؛ رکورد قبلی‌ات حفظ شد.")}
+ }catch(e){console.error(e);toast("ثبت رکورد انجام نشد؛ Firestore Rules را بررسی کن.")}
+};
+</script>
+
+</body></html>
