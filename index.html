@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b16"><title>SNAKE X — Ultimate Edition</title>
+<link rel="icon" href="data:,"><meta name="theme-color" content="#080b16"><title>SNAKE X — Ultimate Edition</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
 :root{--bg:#080b16;--panel:#11182a;--line:#26334d;--text:#eff6ff;--muted:#9aabc4;--a:#35e0b3;--b:#5e8cff;--gold:#ffc857;--danger:#ff5e7d}
@@ -189,7 +189,7 @@ async function loadLeaderboard(){
   if(!rows.length){target.innerHTML='<div class="leader"><span>هنوز رکورد آنلاینی ثبت نشده</span><b>—</b></div>';$("myRank").textContent="رتبه جهانی: —";return}
   target.innerHTML=rows.join("");
   $("myRank").textContent=myRank?"رتبه جهانی: "+fa(myRank):(currentUser?"رتبه در ۱۰ نفر برتر نیست":"رتبه جهانی: —");
- }catch(e){target.innerHTML='<div class="leader"><span>خطا در دریافت جدول؛ تنظیمات و Rules را بررسی کن</span><b>!</b></div>';}
+ }catch(e){console.error(e);target.innerHTML='<div class="leader"><span>خطا در دریافت جدول؛ تنظیمات و Rules را بررسی کن</span><b>!</b></div><p dir="ltr" style="font-size:11px;color:#ff9db0;word-break:break-all">'+escapeHtml((e.code||"error")+" — "+(e.message||""))+'</p>';}
 }
 if(configured){
  try{
@@ -232,7 +232,7 @@ window.submitSnakeScore=async score=>{
    await setDoc(ref,{uid:currentUser.uid,displayName:currentUser.displayName||currentUser.email.split("@")[0],score,updatedAt:serverTimestamp()},{merge:true});
    toast("رکورد جدیدت در جدول جهانی ثبت شد!");await loadLeaderboard();
   }else{toast("رکورد بازی شد؛ رکورد قبلی‌ات حفظ شد.")}
- }catch(e){console.error(e);toast("ثبت رکورد انجام نشد؛ Firestore Rules را بررسی کن.")}
+ }catch(e){console.error(e);toast("ثبت رکورد انجام نشد: "+(e.code||e.message||"خطا"))}
 };
 </script>
 
